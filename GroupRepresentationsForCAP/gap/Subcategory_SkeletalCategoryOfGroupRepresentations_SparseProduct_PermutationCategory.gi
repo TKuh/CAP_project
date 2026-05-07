@@ -8,7 +8,7 @@
 
 ReadPackage(
     "GroupRepresentationsForCAP",
-    "gap/precompiled_categories/SparseProduct_PermutationCategory_AsSubcategoryOfSkeletalGroupRepresentations_S4_precompiled.gi" );
+    "gap/precompiled_categories/Subcategory_SkeletalCategoryOfGroupRepresentations_S4_SparseProduct_PermutationCategory_precompiled.gi" );
 
 ####################################
 ##
@@ -17,7 +17,7 @@ ReadPackage(
 ####################################
 
 ##
-InstallMethod( SparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations,
+InstallMethod( SubcategoryOfSkeletalCategoryOfGroupRepresentationsOfSparseProductOfPermutationCategory,
                [ IsList ],
                
   FunctionWithNamedArguments(
@@ -32,9 +32,9 @@ InstallMethod( SparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRep
     name := Concatenation( "Reinterp( 𝚷( ", String( Length( irreducible_characters ) ), ", PermutationCategory ) )" );
     
     ##
-    category_filter := IsSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations;
-    category_object_filter := IsObjectInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations;
-    category_morphism_filter := IsMorphismInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations;
+    category_filter := IsSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory;
+    category_object_filter := IsObjectInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory;
+    category_morphism_filter := IsMorphismInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory;
     
     ##
     object_datum_type :=
@@ -333,9 +333,191 @@ InstallMethod( SparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRep
     #
     # end );
     
+    AddTensorProductOnMorphismAndObjectWithGivenTensorProducts( subcat,
+      function( subcat, source, morphism, object, target )
+        local product_permcat, cat_of_perms, irreducible_characters, morphism_model, morphism_nr_support, morphism_support, morphism_components, object_model, object_nr_support, object_support, object_components, source_model, source_nr_support, source_support, source_components, components, permutations;
+        
+        #% CAP_JIT_RESOLVE_FUNCTION
+        
+        product_permcat := ModelingCategory( subcat );
+        cat_of_perms := UnderlyingPermutationCategory( product_permcat );
+        
+        irreducible_characters := UnderlyingIrreducibleCharacters( subcat );
+        
+        morphism_model := ModelingMorphism( subcat, morphism );
+        morphism_nr_support := NrSupport( morphism_model );
+        morphism_support := Support( morphism_model );
+        morphism_components := Components( morphism_model );
+        
+        object_model := ModelingObject( subcat, object );
+        object_nr_support := NrSupport( object_model );
+        object_support := Support( object_model );
+        object_components := Components( object_model );
+        
+        source_model := ModelingObject( subcat, source );
+        source_nr_support := NrSupport( source_model );
+        source_support := Support( source_model );
+        source_components := Components( source_model );
+        
+        components := List( [ 1 .. source_nr_support ], function( k )
+            local morphisms, cardinality_diagram, cardinality;
+            
+            # TODO: document with math symbols.
+            morphisms :=
+                Concatenation( List( [ 1 .. morphism_nr_support ], function( i )
+                    local morphism_i, source_morphism_i;
+                    
+                    morphism_i := morphism_components[i];
+                    
+                    source_morphism_i := Source( morphism_i );
+                    
+                    return List( [ 1 .. object_nr_support ], function( j )
+                        local n_ijk, identity_j, source_identity_j_times_n_ijk, cardinality;
+                        
+                        n_ijk := SGREPS_ScalarProduct( irreducible_characters,
+                                                       source_support[k],
+                                                       morphism_support[i],
+                                                       object_support[j] );
+                        
+                        # if n_ijk > 0 then
+                        
+                        n_ijk := ObjectConstructor( cat_of_perms, n_ijk );
+                        
+                        identity_j := object_components[j];
+                        
+                        source_identity_j_times_n_ijk := TensorProductOnObjects( cat_of_perms, identity_j, n_ijk );
+                        
+                        cardinality := TensorProductOnObjects( cat_of_perms, source_morphism_i, source_identity_j_times_n_ijk );
+                        
+                        return TensorProductOnMorphismAndObjectWithGivenTensorProducts( cat_of_perms,
+                                    cardinality,
+                                    morphism_i,
+                                    source_identity_j_times_n_ijk,
+                                    cardinality );
+                        
+                        # fi;
+                        
+                    end );
+                    
+                end ) );
+                    
+            cardinality_diagram := List( morphisms, Source );
+            cardinality := source_components[k];
+            
+            return DirectProductFunctorialWithGivenDirectProducts( cat_of_perms,
+                        cardinality,
+                        cardinality_diagram,
+                        morphisms,
+                        cardinality_diagram,
+                        cardinality );
+            
+        end );
+        
+        permutations := List( components, UnderlyingPermutation );
+        
+        return MorphismConstructor( subcat,
+                    source,
+                    NTuple( 3, source_nr_support, source_support, permutations ),
+                    source );
+        
+    end );
+    
+    AddTensorProductOnObjectAndMorphismWithGivenTensorProducts( subcat,
+      function( subcat, source, object, morphism, target )
+        local product_permcat, cat_of_perms, irreducible_characters, morphism_model, morphism_nr_support, morphism_support, morphism_components, object_model, object_nr_support, object_support, object_components, source_model, source_nr_support, source_support, source_components, components, permutations;
+        
+        #% CAP_JIT_RESOLVE_FUNCTION
+        
+        product_permcat := ModelingCategory( subcat );
+        cat_of_perms := UnderlyingPermutationCategory( product_permcat );
+        
+        irreducible_characters := UnderlyingIrreducibleCharacters( subcat );
+        
+        morphism_model := ModelingMorphism( subcat, morphism );
+        morphism_nr_support := NrSupport( morphism_model );
+        morphism_support := Support( morphism_model );
+        morphism_components := Components( morphism_model );
+        
+        object_model := ModelingObject( subcat, object );
+        object_nr_support := NrSupport( object_model );
+        object_support := Support( object_model );
+        object_components := Components( object_model );
+        
+        source_model := ModelingObject( subcat, source );
+        source_nr_support := NrSupport( source_model );
+        source_support := Support( source_model );
+        source_components := Components( source_model );
+        
+        components := List( [ 1 .. source_nr_support ], function( k )
+            local morphisms, cardinality_diagram, cardinality;
+            
+            # TODO: document with math symbols.
+            morphisms :=
+                Concatenation( List( [ 1 .. object_nr_support ], function( i )
+                    local identity_i;
+                    
+                    identity_i := object_components[i];
+                    
+                    return List( [ 1 .. morphism_nr_support ], function( j )
+                        local n_ijk, morphism_j, cardinality_right, morphism_j_times_id_nijk, cardinality;
+                        
+                        n_ijk := SGREPS_ScalarProduct( irreducible_characters,
+                                                       source_support[k],
+                                                       object_support[i],
+                                                       morphism_support[j] );
+                        
+                        # if n_ijk > 0 then
+                        
+                        n_ijk := ObjectConstructor( cat_of_perms, n_ijk );
+                        
+                        morphism_j := morphism_components[j];
+                        
+                        cardinality_right := TensorProductOnObjects( cat_of_perms, Source( morphism_j ), n_ijk );
+                        
+                        morphism_j_times_id_nijk := TensorProductOnMorphismAndObjectWithGivenTensorProducts( cat_of_perms,
+                                                cardinality_right,
+                                                morphism_j,
+                                                n_ijk,
+                                                cardinality_right );
+                        
+                        cardinality := TensorProductOnObjects( cat_of_perms, identity_i, Source( morphism_j_times_id_nijk ) );
+                        
+                        return TensorProductOnObjectAndMorphismWithGivenTensorProducts( cat_of_perms,
+                                    cardinality,
+                                    identity_i,
+                                    morphism_j_times_id_nijk,
+                                    cardinality );
+                        
+                        # fi;
+                        
+                    end );
+                    
+                end ) );
+                    
+            cardinality_diagram := List( morphisms, Source );
+            cardinality := source_components[k];
+            
+            return CoproductFunctorialWithGivenCoproducts( cat_of_perms,
+                        cardinality,
+                        cardinality_diagram,
+                        morphisms,
+                        cardinality_diagram,
+                        cardinality );
+            
+        end );
+        
+        permutations := List( components, UnderlyingPermutation );
+        
+        return MorphismConstructor( subcat,
+                    source,
+                    NTuple( 3, source_nr_support, source_support, permutations ),
+                    source );
+        
+    end );
+    
     if CAP_NAMED_ARGUMENTS.no_precompiled_code <> true then
         
-        ADD_FUNCTIONS_FOR_SparseProduct_PermutationCategory_AsSubcategoryOfSkeletalGroupRepresentations_S4_precompiled( subcat );
+        ADD_FUNCTIONS_FOR_Subcategory_SkeletalCategoryOfGroupRepresentations_S4_SparseProduct_PermutationCategory_precompiled( subcat );
         
     fi;
     
@@ -356,7 +538,7 @@ end ) );
 ####################################
 
 InstallMethodForCompilerForCAP( NrSupport,
-                                [ IsObjectInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations ],
+                                [ IsObjectInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory ],
                                 
   function( object )
     
@@ -365,7 +547,7 @@ InstallMethodForCompilerForCAP( NrSupport,
 end );
 
 InstallMethodForCompilerForCAP( NrSupport,
-                                [ IsMorphismInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations ],
+                                [ IsMorphismInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory ],
                                 
   function( morphism )
     
@@ -374,7 +556,7 @@ InstallMethodForCompilerForCAP( NrSupport,
 end );
 
 InstallMethodForCompilerForCAP( Support,
-                                [ IsObjectInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations ],
+                                [ IsObjectInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory ],
                                 
   function( object )
     
@@ -383,7 +565,7 @@ InstallMethodForCompilerForCAP( Support,
 end );
 
 InstallMethodForCompilerForCAP( Support,
-                                [ IsMorphismInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations ],
+                                [ IsMorphismInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory ],
                                 
   function( morphism )
     
@@ -392,7 +574,7 @@ InstallMethodForCompilerForCAP( Support,
 end );
 
 InstallMethodForCompilerForCAP( Components,
-                                [ IsObjectInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations ],
+                                [ IsObjectInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory ],
                                 
   function( object )
     
@@ -401,7 +583,7 @@ InstallMethodForCompilerForCAP( Components,
 end );
 
 InstallMethodForCompilerForCAP( Components,
-                                [ IsMorphismInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations ],
+                                [ IsMorphismInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory ],
                                 
   function( morphism )
     
@@ -416,7 +598,7 @@ end );
 ####################################
 
 InstallMethodForCompilerForCAP( Component,
-                                [ IsObjectInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations,
+                                [ IsObjectInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory,
                                   IsBigInt ],
                                 
   function( object, i )
@@ -434,7 +616,7 @@ InstallMethodForCompilerForCAP( Component,
 end );
 
 InstallMethodForCompilerForCAP( Component,
-                                [ IsMorphismInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations,
+                                [ IsMorphismInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory,
                                   IsBigInt ],
                                 
   function( morphism, i )
@@ -458,197 +640,9 @@ end );
 ##
 ####################################
 
-# TODO: remove this function once we have a product of selection matrices?
-#       It is currently only used for the factoring morphisms.
-InstallGlobalFunction( PRODUCT_OF_PERMUTATIONCATEGORY_AS_SUBCAT_TensorProductOfMorphismWithIdentityWithGivenTensorProducts,
-  function( subcat, source, morphism, identity, target )
-    local product_permcat, cat_of_perms, irreducible_characters, morphism_model, morphism_nr_support, morphism_support, morphism_components, identity_model, identity_nr_support, identity_support, identity_components, source_model, source_nr_support, source_support, source_components, components, permutations;
-    
-    #% CAP_JIT_RESOLVE_FUNCTION
-    
-    product_permcat := ModelingCategory( subcat );
-    cat_of_perms := UnderlyingPermutationCategory( product_permcat );
-    
-    irreducible_characters := UnderlyingIrreducibleCharacters( subcat );
-    
-    morphism_model := ModelingMorphism( subcat, morphism );
-    morphism_nr_support := NrSupport( morphism_model );
-    morphism_support := Support( morphism_model );
-    morphism_components := Components( morphism_model );
-    
-    identity_model := ModelingMorphism( subcat, identity );
-    identity_nr_support := NrSupport( identity_model );
-    identity_support := Support( identity_model );
-    identity_components := Components( identity_model );
-    
-    source_model := ModelingObject( subcat, source );
-    source_nr_support := NrSupport( source_model );
-    source_support := Support( source_model );
-    source_components := Components( source_model );
-    
-    components := List( [ 1 .. source_nr_support ], function( k )
-        local morphisms, cardinality_diagram, cardinality;
-        
-        # TODO: document with math symbols.
-        morphisms :=
-            Concatenation( List( [ 1 .. morphism_nr_support ], function( i )
-                local morphism_i, source_morphism_i;
-                
-                morphism_i := morphism_components[i];
-                
-                source_morphism_i := Source( morphism_i );
-                
-                return List( [ 1 .. identity_nr_support ], function( j )
-                    local n_ijk, identity_j, source_identity_j_times_n_ijk, cardinality;
-                    
-                    n_ijk := SGREPS_ScalarProduct( irreducible_characters,
-                                                   source_support[k],
-                                                   morphism_support[i],
-                                                   identity_support[j] );
-                    
-                    # if n_ijk > 0 then
-                    
-                    n_ijk := ObjectConstructor( cat_of_perms, n_ijk );
-                    
-                    identity_j := identity_components[j];
-                    
-                    source_identity_j_times_n_ijk := TensorProductOnObjects( cat_of_perms, Source( identity_j ), n_ijk );
-                    
-                    cardinality := TensorProductOnObjects( cat_of_perms, source_morphism_i, source_identity_j_times_n_ijk );
-                    
-                    return PERMUTATIONCATEGORY_TensorProductOfMorphismWithIdentityWithGivenTensorProducts( cat_of_perms,
-                                cardinality,
-                                morphism_i,
-                                IdentityMorphism( cat_of_perms, source_identity_j_times_n_ijk ),
-                                cardinality );
-                    
-                    # fi;
-                    
-                end );
-                
-            end ) );
-                
-        cardinality_diagram := List( morphisms, Source );
-        cardinality := source_components[k];
-        
-        return DirectProductFunctorialWithGivenDirectProducts( cat_of_perms,
-                    cardinality,
-                    cardinality_diagram,
-                    morphisms,
-                    cardinality_diagram,
-                    cardinality );
-        
-    end );
-    
-    permutations := List( components, UnderlyingPermutation );
-    
-    return MorphismConstructor( subcat,
-                source,
-                NTuple( 3, source_nr_support, source_support, permutations ),
-                source );
-    
-end );
-
-# TODO: remove this function once we have a product of selection matrices?
-#       It is currently only used for the factoring morphisms.
-InstallGlobalFunction( PRODUCT_OF_PERMUTATIONCATEGORY_AS_SUBCAT_TensorProductOfIdentityWithMorphismWithGivenTensorProducts,
-  function( subcat, source, identity, morphism, target )
-    local product_permcat, cat_of_perms, irreducible_characters, morphism_model, morphism_nr_support, morphism_support, morphism_components, identity_model, identity_nr_support, identity_support, identity_components, source_model, source_nr_support, source_support, source_components, components, permutations;
-    
-    #% CAP_JIT_RESOLVE_FUNCTION
-    
-    product_permcat := ModelingCategory( subcat );
-    cat_of_perms := UnderlyingPermutationCategory( product_permcat );
-    
-    irreducible_characters := UnderlyingIrreducibleCharacters( subcat );
-    
-    morphism_model := ModelingMorphism( subcat, morphism );
-    morphism_nr_support := NrSupport( morphism_model );
-    morphism_support := Support( morphism_model );
-    morphism_components := Components( morphism_model );
-    
-    identity_model := ModelingMorphism( subcat, identity );
-    identity_nr_support := NrSupport( identity_model );
-    identity_support := Support( identity_model );
-    identity_components := Components( identity_model );
-    
-    source_model := ModelingObject( subcat, source );
-    source_nr_support := NrSupport( source_model );
-    source_support := Support( source_model );
-    source_components := Components( source_model );
-    
-    components := List( [ 1 .. source_nr_support ], function( k )
-        local morphisms, cardinality_diagram, cardinality;
-        
-        # TODO: document with math symbols.
-        morphisms :=
-            Concatenation( List( [ 1 .. identity_nr_support ], function( i )
-                local identity_i, source_identity_i;
-                
-                identity_i := identity_components[i];
-                
-                source_identity_i := Source( identity_i );
-                
-                return List( [ 1 .. morphism_nr_support ], function( j )
-                    local n_ijk, morphism_j, cardinality_right, morphism_j_times_id_nijk, cardinality;
-                    
-                    n_ijk := SGREPS_ScalarProduct( irreducible_characters,
-                                                   source_support[k],
-                                                   identity_support[i],
-                                                   morphism_support[j] );
-                    
-                    # if n_ijk > 0 then
-                    
-                    n_ijk := ObjectConstructor( cat_of_perms, n_ijk );
-                    
-                    morphism_j := morphism_components[j];
-                    
-                    cardinality_right := TensorProductOnObjects( cat_of_perms, Source( morphism_j ), n_ijk );
-                    
-                    morphism_j_times_id_nijk := PERMUTATIONCATEGORY_TensorProductOfMorphismWithIdentityWithGivenTensorProducts( cat_of_perms,
-                                            cardinality_right,
-                                            morphism_j,
-                                            IdentityMorphism( cat_of_perms, n_ijk ),
-                                            cardinality_right );
-                    
-                    cardinality := TensorProductOnObjects( cat_of_perms, source_identity_i, Source( morphism_j_times_id_nijk ) );
-                    
-                    return PERMUTATIONCATEGORY_TensorProductOfIdentityWithMorphismWithGivenTensorProducts( cat_of_perms,
-                                cardinality,
-                                identity_i,
-                                morphism_j_times_id_nijk,
-                                cardinality );
-                    
-                    # fi;
-                    
-                end );
-                
-            end ) );
-                
-        cardinality_diagram := List( morphisms, Source );
-        cardinality := source_components[k];
-        
-        return CoproductFunctorialWithGivenCoproducts( cat_of_perms,
-                    cardinality,
-                    cardinality_diagram,
-                    morphisms,
-                    cardinality_diagram,
-                    cardinality );
-        
-    end );
-    
-    permutations := List( components, UnderlyingPermutation );
-    
-    return MorphismConstructor( subcat,
-                source,
-                NTuple( 3, source_nr_support, source_support, permutations ),
-                source );
-    
-end );
-
 # TODO: can this be removed?
 # InstallMethodForCompilerForCAP( ProductOfCharactersAsObjectInModelingProductCategory,
-#                                 [ IsSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations, IsBigInt, IsBigInt ],
+#                                 [ IsSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory, IsBigInt, IsBigInt ],
 #
 #   function( subcat, i, j )
 #     local product_permcat, permcat, irreducible_characters, scalar_product, support, components;
@@ -680,7 +674,7 @@ end );
 
 ##
 InstallMethod( DisplayString,
-               [ IsObjectInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations ],
+               [ IsObjectInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory ],
                
   object -> String( TripleOfNrSupportListOfSupportListOfCardinalitites( object ) )
   
@@ -688,7 +682,7 @@ InstallMethod( DisplayString,
 
 ##
 InstallMethod( Display,
-               [ IsMorphismInSparseProductOfPermutationCategoryAsSubcategoryOfSkeletalGroupRepresentations ],
+               [ IsMorphismInSubcategoryOfSkeletalGroupRepresentationsOfSparseProductOfPermutationCategory ],
                
   function( morphism )
     local length, support, permutations, components_source, i;

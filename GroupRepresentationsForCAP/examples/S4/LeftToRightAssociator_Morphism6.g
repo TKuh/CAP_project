@@ -10,21 +10,21 @@ RepG := RepresentationCategory( S4 );;
 underlying_category := UnderlyingCategoryForSemisimpleCategory( RepG );;
 field := underlying_category!.field_for_matrix_category;;
 sgreps := SkeletalCategoryOfGroupRepresentations( S4, field : no_precompiled_code := true );;
-product_insmat := UnderlyingProductCategoryOfInsertionMatrices( sgreps );
+product_kron_comon := SubcategoryOfSparseProductOfKroneckerComonoids( sgreps );;
 
 irr := Irr( S4 );;
 
-# A := ObjectConstructor( product_insmat, [ 2, [1,4], [1,2] ] );;
-# B := ObjectConstructor( product_insmat, [ 2, [2,3], [1,3] ] );;
-# C := ObjectConstructor( product_insmat, [ 3, [2,4,5], [2,3,5] ] );;
+# A := ObjectConstructor( product_kron_comon, [ 2, [1,4], [1,2] ] );;
+# B := ObjectConstructor( product_kron_comon, [ 2, [2,3], [1,3] ] );;
+# C := ObjectConstructor( product_kron_comon, [ 3, [2,4,5], [2,3,5] ] );;
 
-A := ObjectConstructor( product_insmat, [ 4, [1,2,4,5], [7,8,7,4] ] );;
-B := ObjectConstructor( product_insmat, [ 4, [2,3,4,5], [3,2,7,4] ] );;
-C := ObjectConstructor( product_insmat, [ 3, [2,4,5], [3,5,3] ] );;
+A := ObjectConstructor( product_kron_comon, [ 4, [1,2,4,5], [7,8,7,4] ] );;
+B := ObjectConstructor( product_kron_comon, [ 4, [2,3,4,5], [3,2,7,4] ] );;
+C := ObjectConstructor( product_kron_comon, [ 3, [2,4,5], [3,5,3] ] );;
 
-# A := ObjectConstructor( product_insmat, [ 4, [1,2,4,5], [17,8,7,14] ] );;
-# B := ObjectConstructor( product_insmat, [ 4, [2,3,4,5], [3,20,17,24] ] );;
-# C := ObjectConstructor( product_insmat, [ 3, [2,4,5], [3,15,13] ] );;
+# A := ObjectConstructor( product_kron_comon, [ 4, [1,2,4,5], [17,8,7,14] ] );;
+# B := ObjectConstructor( product_kron_comon, [ 4, [2,3,4,5], [3,20,17,24] ] );;
+# C := ObjectConstructor( product_kron_comon, [ 3, [2,4,5], [3,15,13] ] );;
 
 AC := TensorProductOnObjects( A, C);;
 BC := TensorProductOnObjects( B, C);;
@@ -68,7 +68,7 @@ CompareAssociatorMorphisms :=
         StartTimer( "SGREPS_Associator_6_Morphism_multiplicity" );
     fi;
     
-    permutations_product_permcat := SGREPS_Associator_6_Morphism_multiplicity( product_insmat, A, B, C, ABC );
+    permutations_product_permcat := SGREPS_Associator_6_Morphism_multiplicity( product_kron_comon, A, B, C, ABC );
     
     if timing_statistics then
         StopTimer( "SGREPS_Associator_6_Morphism_multiplicity" );
@@ -184,6 +184,21 @@ CompareAssociatorMorphisms( BC, BA, C : timing_statistics := true, check_equalit
 # 1 times with a total runtime of 4231 ms ( = 4231000 μs per run)
 #
 # true
+# 
+# ----------------------------------------------------------------------
+# 
+# 2. block
+# 
+# Timer SGREPS_Associator_6_Morphism_multiplicity (stopped): started 
+# 1 times with a total runtime of 19017 ms ( = 19017000 μs per run)
+#
+# Timer SGREPS_Associator_6_Morphism (stopped): started 
+# 1 times with a total runtime of 78851 ms ( = 78851000 μs per run)
+#
+# Timer SEMISIMPLECATEGORY_Associator_6_Morphism (stopped): started 
+# 1 times with a total runtime of 42023 ms ( = 42023000 μs per run)
+#
+# true
 
 CompareAssociatorMorphisms( BC, B, AC : timing_statistics := true, check_equality := true );
 # Timer SGREPS_Associator_6_Morphism_multiplicity (stopped): started 
@@ -206,6 +221,20 @@ CompareAssociatorMorphisms( AC, BA, C : timing_statistics := true, check_equalit
 #
 # Timer SEMISIMPLECATEGORY_Associator_6_Morphism (stopped): started 
 # 1 times with a total runtime of 7226 ms ( = 7226000 μs per run)
+#
+# true
+# 
+# -------------------------------------------
+# 2. block
+# 
+# Timer SGREPS_Associator_6_Morphism_multiplicity (stopped): started 
+# 1 times with a total runtime of 18835 ms ( = 18835000 μs per run)
+#
+# Timer SGREPS_Associator_6_Morphism (stopped): started 
+# 1 times with a total runtime of 77547 ms ( = 77547000 μs per run)
+#
+# Timer SEMISIMPLECATEGORY_Associator_6_Morphism (stopped): started 
+# 1 times with a total runtime of 45017 ms ( = 45017000 μs per run)
 #
 # true
 

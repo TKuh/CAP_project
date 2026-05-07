@@ -10,7 +10,7 @@ RepG := RepresentationCategory( G );;
 underlying_category := UnderlyingCategoryForSemisimpleCategory( RepG );;
 field := underlying_category!.field_for_matrix_category;;
 sgreps := SkeletalCategoryOfGroupRepresentations( G, field : no_precompiled_code := true );;
-product_insmat := UnderlyingProductCategoryOfInsertionMatrices( sgreps );
+product_kron_comon := SubcategoryOfSparseProductOfKroneckerComonoids( sgreps );;
 
 irr := Irr( G );;
 
@@ -33,11 +33,11 @@ ABC := TensorProductOnObjects( TensorProductOnObjects( A, B ), C);;
 BAC := TensorProductOnObjects( TensorProductOnObjects( B, A ), C);;
 BCBAC := TensorProductOnObjects( BC, BAC );;
 
-ConvertObjectToProductInsmat :=
+ConvertObjectToProductKronComon :=
   function( object )
     local nr_support, support, matrices, l;
     
-    return ObjectConstructor( product_insmat, ObjectDatum( object ) );
+    return ObjectConstructor( product_kron_comon, ObjectDatum( object ) );
     
 end;;
 
@@ -79,10 +79,10 @@ CompareCoevalutionMorphisms :=
     fi;
     
     morphism_1_multiplicity := SGREPS_CoevaluationForDual_1_Morphism_multiplicity( sgreps, unit, A, AAV );
-    morphism_23_multiplicity := SGREPS_CoevaluationForDual_23_Morphism_multiplicity( product_insmat,
-                                    ConvertObjectToProductInsmat( A ),
-                                    ConvertObjectToProductInsmat( AV ),
-                                    ConvertObjectToProductInsmat( AAV ) );
+    morphism_23_multiplicity := SGREPS_CoevaluationForDual_23_Morphism_multiplicity( product_kron_comon,
+                                    ConvertObjectToProductKronComon( A ),
+                                    ConvertObjectToProductKronComon( AV ),
+                                    ConvertObjectToProductKronComon( AAV ) );
     morphism_23_multiplicity := EmbeddingProductCatOfPermutationCatIntoSGRepsOnMorphism( sgreps, morphism_23_multiplicity );
     morphism_multiplicity := PreCompose(  morphism_1_multiplicity, morphism_23_multiplicity );
     
@@ -143,13 +143,49 @@ CompareCoevalutionMorphisms :=
 end;
 
 CompareCoevalutionMorphisms( A : timing_statistics := true, check_equality := true );
+# Timer SGREPS_Coevaluation_multiplicity (stopped): started 
+# 1 times with a total runtime of 45 ms ( = 45000 μs per run)
+#
+# Timer SGREPS_Coevaluation (stopped): started 
+# 1 times with a total runtime of 9 ms ( = 9000 μs per run)
+#
+# Timer SEMISIMPLECATEGORY_Coevaluation (stopped): started 
+# 1 times with a total runtime of 4 ms ( = 4000 μs per run)
+#
+# true
 
 CompareCoevalutionMorphisms( B : timing_statistics := true, check_equality := true );
+# Timer SGREPS_Coevaluation_multiplicity (stopped): started 
+# 1 times with a total runtime of 58 ms ( = 58000 μs per run)
+#
+# Timer SGREPS_Coevaluation (stopped): started 
+# 1 times with a total runtime of 12 ms ( = 12000 μs per run)
+#
+# Timer SEMISIMPLECATEGORY_Coevaluation (stopped): started 
+# 1 times with a total runtime of 5 ms ( = 5000 μs per run)
+#
+# true
 
 CompareCoevalutionMorphisms( BC : timing_statistics := true, check_equality := true );
-
-CompareCoevalutionMorphisms( BC : timing_statistics := true, check_equality := false );
+# Timer SGREPS_Coevaluation_multiplicity (stopped): started 
+# 1 times with a total runtime of 211 ms ( = 211000 μs per run)
+#
+# Timer SGREPS_Coevaluation (stopped): started 
+# 1 times with a total runtime of 38 ms ( = 38000 μs per run)
+#
+# Timer SEMISIMPLECATEGORY_Coevaluation (stopped): started 
+# 1 times with a total runtime of 45 ms ( = 45000 μs per run)
+#
+# true
 
 CompareCoevalutionMorphisms( AC : timing_statistics := true, check_equality := false );
+# Timer SGREPS_Coevaluation_multiplicity (stopped): started 
+# 1 times with a total runtime of 189 ms ( = 189000 μs per run)
+#
+# Timer SGREPS_Coevaluation (stopped): started 
+# 1 times with a total runtime of 23 ms ( = 23000 μs per run)
+#
+# Timer SEMISIMPLECATEGORY_Coevaluation (stopped): started 
+# 1 times with a total runtime of 31 ms ( = 31000 μs per run)
 
 # @EndExample
